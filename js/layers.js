@@ -1,5 +1,6 @@
 addLayer("p", {
-    
+    name: "???",
+    resource: "dddd",
     startData() { return {                  // startData is a function that returns default data for a layer. 
         unlocked: true,                     // You can add more variables here to add them to your layer.
         points: new Decimal(0),   
@@ -35,6 +36,39 @@ addLayer("p", {
     title: "0.95 x2!",
     description: "Опять 0.95x.",
     cost: new Decimal(2),
+    effect() {
+      return new Decimal(0.95);
+    },
+    effectDisplay() {
+      return format(this.effect()) + "x";
+    },
+  },
+  13: {
+    title: "0.95 x3!",
+    description: "Опять 0.95x.",
+    cost: new Decimal(3),
+    effect() {
+      return new Decimal(0.95);
+    },
+    effectDisplay() {
+      return format(this.effect()) + "x";
+    },
+  },
+  14: {
+    title: "0.95 x4!!",
+    description: "Опять 0.95x.",
+    cost: new Decimal(4),
+    effect() {
+      return new Decimal(0.95);
+    },
+    effectDisplay() {
+      return format(this.effect()) + "x";
+    },
+  },
+  15: {
+    title: "0.95 x5!!!",
+    description: "Опять 0.95x.",
+    cost: new Decimal(5),
     effect() {
       return new Decimal(0.95);
     },
