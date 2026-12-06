@@ -19,7 +19,31 @@ addLayer("p", {
     type: "normal",                         // Determines the formula used for calculating prestige currency.
     exponent: 0.5,                          // "normal" prestige gain is (currency^exponent).
 
-    
+   upgrades: {
+  11: {
+    title: "0.95",
+    description: "0.95x.",
+    cost: new Decimal(1),
+    effect() {
+      return new Decimal(0.95);
+    },
+    effectDisplay() {
+      return format(this.effect()) + "x";
+    },
+  },
+  12: {
+    title: "0.95 x2!",
+    description: "Опять 0.95x.",
+    cost: new Decimal(2),
+    effect() {
+      return new Decimal(0.95);
+    },
+    effectDisplay() {
+      return format(this.effect()) + "x";
+    },
+  },
+},
+
     gainMult() {                            // Returns your multiplier to your gain of the prestige resource.
         return new Decimal(1)               // Factor in any bonuses multiplying gain here.
     },
