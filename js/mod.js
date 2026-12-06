@@ -46,7 +46,7 @@ function getPointGen() {
 	if (hasUpgrade("p", 11)) {
         gain = gain.times(upgradeEffect("p", 11));
     }
-	
+
 	if (hasUpgrade("p", 12)) {
         gain = gain.times(upgradeEffect("p", 12));
     }
@@ -62,6 +62,12 @@ function getPointGen() {
 	if (hasUpgrade("p", 15)) {
         gain = gain.times(upgradeEffect("p", 15));
     }
+
+	if (hasMilestone("b", 0)) {
+    let mult = new Decimal(0.95).pow(player.b.points);
+    gain = gain.times(mult);
+	}
+
 
 	return gain
 }

@@ -1,6 +1,6 @@
 addLayer("p", {
     name: "???",
-    resource: "dddd",
+    resource: "degradation",
     startData() { return {                  // startData is a function that returns default data for a layer. 
         unlocked: true,                     // You can add more variables here to add them to your layer.
         points: new Decimal(0),   
@@ -19,63 +19,66 @@ addLayer("p", {
 
     type: "normal",                         // Determines the formula used for calculating prestige currency.
     exponent: 0.5,                          // "normal" prestige gain is (currency^exponent).
-
-   upgrades: {
-  11: {
-    title: "0.95",
-    description: "0.95x.",
-    cost: new Decimal(1),
-    effect() {
-      return new Decimal(0.95);
+   
+upgrades: {
+    11: {
+        title: "ddd",
+        description: "0.95",
+        cost: new Decimal(1),
+        effect() {
+            return new Decimal(0.95);
+        },
+        effectDisplay() {
+            return format(this.effect()) + "x";
+        },
     },
-    effectDisplay() {
-      return format(this.effect()) + "x";
+    12: {
+        title: "ddd",
+        description: "0.95",
+        cost: new Decimal(1),
+        effect() {
+            return new Decimal(0.95);
+        },
+        effectDisplay() {
+            return format(this.effect()) + "x";
+        },
     },
-  },
-  12: {
-    title: "0.95 x2!",
-    description: "Опять 0.95x.",
-    cost: new Decimal(2),
-    effect() {
-      return new Decimal(0.95);
+    13: {
+        title: "ddd",
+        description: "0.95",
+        cost: new Decimal(1),
+        effect() {
+            return new Decimal(0.95);
+        },
+        effectDisplay() {
+            return format(this.effect()) + "x";
+        },
     },
-    effectDisplay() {
-      return format(this.effect()) + "x";
+    14: {
+        title: "ddd",
+        description: "0.95",
+        cost: new Decimal(1),
+        effect() {
+            return new Decimal(0.95);
+        },
+        effectDisplay() {
+            return format(this.effect()) + "x";
+        },
     },
-  },
-  13: {
-    title: "0.95 x3!",
-    description: "Опять 0.95x.",
-    cost: new Decimal(3),
-    effect() {
-      return new Decimal(0.95);
+    15: {
+        title: "ddd",
+        description: "0.95",
+        cost: new Decimal(1),
+        effect() {
+            return new Decimal(0.95);
+        },
+        effectDisplay() {
+            return format(this.effect()) + "x";
+        },
+        onPurchase() {
+            player.b.unlocked = true;
+        }
     },
-    effectDisplay() {
-      return format(this.effect()) + "x";
-    },
-  },
-  14: {
-    title: "0.95 x4!!",
-    description: "Опять 0.95x.",
-    cost: new Decimal(4),
-    effect() {
-      return new Decimal(0.95);
-    },
-    effectDisplay() {
-      return format(this.effect()) + "x";
-    },
-  },
-  15: {
-    title: "0.95 x5!!!",
-    description: "Опять 0.95x.",
-    cost: new Decimal(5),
-    effect() {
-      return new Decimal(0.95);
-    },
-    effectDisplay() {
-      return format(this.effect()) + "x";
-    },
-  },
 },
 
     gainMult() {                            // Returns your multiplier to your gain of the prestige resource.
@@ -87,4 +90,45 @@ addLayer("p", {
 
     layerShown() { return true }            // Returns a bool for if this layer's node should be visible in the tree.
 
+})
+
+addLayer("b", {
+    name: "???",
+    symbol: ":(",
+    position: 1,
+    row: 1,
+    color: "#af0505",
+    resource: "нуль",
+    baseResource: "prestige points",
+    baseAmount() { 
+        return player.p.points 
+    },
+    requires: new Decimal(10),
+    type: "normal",
+    exponent: 0.5,
+
+    milestones: {
+    0: {
+        requirementDescription: "1 нуль",
+        mult() {
+            return new Decimal(0.95).pow(player[this.layer].points);
+        },
+        effectDescription() {
+            return "Умножает прирост в " + format(this.mult()) + "x.";
+        },
+        done() {
+            return player[this.layer].points.gte(1);
+        },
+    },
+},
+
+    startData() { return {
+        unlocked: false,
+        points: new Decimal(0),
+        best: new Decimal(0),
+    }},
+
+    layerShown() {
+        return player[this.layer].unlocked;
+    },
 })
