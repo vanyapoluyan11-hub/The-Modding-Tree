@@ -1,11 +1,14 @@
 addLayer("p", {
     name: "???",
+    symbol: "!",
     resource: "сигнал",
-    startData() { return {                  // startData is a function that returns default data for a layer. 
-        unlocked: true,                     // You can add more variables here to add them to your layer.
-        points: new Decimal(0),   
-        customCounter: new Decimal(0),          // "points" is the internal name for the main resource of the layer.
-    }},
+    startData() {
+    return {
+        unlocked: true,
+        points: new Decimal(0),
+        upgrades: [],
+    };
+},
 
     color: "#ff0000",                       // The color for this layer, which affects many elements.            // The name of this layer's main prestige resource.
     row: 0,                                 // The row this layer is on (0 is the first row).
@@ -36,7 +39,7 @@ upgrades: {
         description: "Открывает новый слой",
         cost: new Decimal(10),
         unlocked() {
-        return hasUpgrade(this.layer, 11);
+       return Boolean(player[this.layer]?.upgrades && hasUpgrade(this.layer, 11));
     },
 
         onPurchase() {
@@ -74,7 +77,7 @@ doReset(resettingLayer) {
 
 addLayer("b", {
     name: "???",
-    symbol: ":(",
+    symbol: "!!",
     position: 1,
     row: 1,
     color: "#af0505",
@@ -87,12 +90,18 @@ addLayer("b", {
     type: "normal",
     exponent: 0.5,
 
+
     milestones: {
     0: {
         requirementDescription: "1-ая побочка(вторая стадия)",
         mult() {
-            return new Decimal(0.95).pow(player[this.layer].points);
-        },
+            let y = new Decimal(0);
+    if (hasMilestone(this.layer, 2)) {
+        y = player[this.layer].points.div(5).floor().mul(0.01);
+    }
+
+    return new Decimal(0.95).sub(y).pow(player[this.layer].points);
+},
         effectDescription() {
             return "Первые побочки! Каждая побочка создаёт 0.95x к деградации (переумножаемо!): " + format(this.mult()) + "x.";
         },
@@ -109,10 +118,21 @@ addLayer("b", {
     done() {
         return player.b.points.gte(2);
     },
-    onComplete() {
-        
+},
+2: {
+    requirementDescription: "5-ая побочка (ухудшение)",
+    effectDescription() {
+        let y = new Decimal(0);
+    if (hasMilestone(this.layer, 2)) {
+        y = player.b.points.div(5).floor().mul(0.01);
+    }
+        return "побочки стали сильнее! Уменьшает формулу 1 побочки на:" + format(y) + "-.";
+    },
+    done() {
+        return player.b.points.gte(5);
     },
 }
+
 
         
 
