@@ -22,62 +22,27 @@ addLayer("p", {
    
 upgrades: {
     11: {
-        title: "ddd",
-        description: "0.95",
+        title: "1 стадия",
+        description: "Умножает деградацию в зависимости от престиж поинт",
         cost: new Decimal(1),
         effect() {
-            return new Decimal(0.95);
+            return new Decimal(0.95).pow(player.p.points);
         },
         effectDisplay() {
             return format(this.effect()) + "x";
         },
     },
     12: {
-        title: "ddd",
-        description: "0.95",
-        cost: new Decimal(1),
-        effect() {
-            return new Decimal(0.95);
-        },
-        effectDisplay() {
-            return format(this.effect()) + "x";
-        },
+        title: "Переход",
+        description: "Открывает новый слой",
+        cost: new Decimal(10),
+        unlocked() {
+        return hasUpgrade(this.layer, 11);
     },
-    13: {
-        title: "ddd",
-        description: "0.95",
-        cost: new Decimal(1),
-        effect() {
-            return new Decimal(0.95);
-        },
-        effectDisplay() {
-            return format(this.effect()) + "x";
-        },
-    },
-    14: {
-        title: "ddd",
-        description: "0.95",
-        cost: new Decimal(1),
-        effect() {
-            return new Decimal(0.95);
-        },
-        effectDisplay() {
-            return format(this.effect()) + "x";
-        },
-    },
-    15: {
-        title: "ddd",
-        description: "0.95",
-        cost: new Decimal(1),
-        effect() {
-            return new Decimal(0.95);
-        },
-        effectDisplay() {
-            return format(this.effect()) + "x";
-        },
+
         onPurchase() {
-            player.b.unlocked = true;
-        }
+            player.b.unlocked = true
+        },
     },
 },
 
