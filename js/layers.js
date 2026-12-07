@@ -1,17 +1,16 @@
 addLayer("p", {
     name: "???",
-    resource: "degradation",
+    resource: "сигнал",
     startData() { return {                  // startData is a function that returns default data for a layer. 
         unlocked: true,                     // You can add more variables here to add them to your layer.
         points: new Decimal(0),   
         customCounter: new Decimal(0),          // "points" is the internal name for the main resource of the layer.
     }},
 
-    color: "#ff0000",                       // The color for this layer, which affects many elements.
-    resource: "prestige points",            // The name of this layer's main prestige resource.
+    color: "#ff0000",                       // The color for this layer, which affects many elements.            // The name of this layer's main prestige resource.
     row: 0,                                 // The row this layer is on (0 is the first row).
 
-    baseResource: "points",                 // The name of the resource your prestige gain is based on.
+    baseResource: "деградация",                 // The name of the resource your prestige gain is based on.
     baseAmount() { return player.points },  // A function to return the current amount of baseResource.
 
     requires: new Decimal(10),              // The amount of the base needed to  gain 1 of the prestige currency.
@@ -23,7 +22,7 @@ addLayer("p", {
 upgrades: {
     11: {
         title: "1 стадия",
-        description: "Умножает деградацию в зависимости от престиж поинт",
+        description: "Умножает деградацию в зависимости от сигнала",
         cost: new Decimal(1),
         effect() {
             return new Decimal(0.95).pow(player.p.points);
@@ -46,6 +45,22 @@ upgrades: {
     },
 },
 
+doReset(resettingLayer) {
+    let keptUpgrades = [];
+    if (hasMilestone("b", 1) && hasUpgrade(this.layer, 11)) {
+        keptUpgrades.push(11);
+    }
+
+    if (layers[resettingLayer].row > this.row) {
+        layerDataReset(this.layer, []);
+
+        if (keptUpgrades.length > 0) {
+            player[this.layer].upgrades = keptUpgrades;
+        }
+    }
+},
+
+
     gainMult() {                            // Returns your multiplier to your gain of the prestige resource.
         return new Decimal(1)               // Factor in any bonuses multiplying gain here.
     },
@@ -63,7 +78,7 @@ addLayer("b", {
     position: 1,
     row: 1,
     color: "#af0505",
-    resource: "нуль",
+    resource: "побочный эффект",
     baseResource: "prestige points",
     baseAmount() { 
         return player.p.points 
@@ -74,17 +89,33 @@ addLayer("b", {
 
     milestones: {
     0: {
-        requirementDescription: "1 нуль",
+        requirementDescription: "1-ая побочка(вторая стадия)",
         mult() {
             return new Decimal(0.95).pow(player[this.layer].points);
         },
         effectDescription() {
-            return "Умножает прирост в " + format(this.mult()) + "x.";
+            return "Первые побочки! Каждая побочка создаёт 0.95x к деградации (переумножаемо!): " + format(this.mult()) + "x.";
         },
         done() {
             return player[this.layer].points.gte(1);
         },
     },
+   1: {
+    requirementDescription: "2-ая побочка(отрицательная память)",
+    effectDescription() {
+        return "оставляет (1 стадию) улучшение при сбросе"
+    },
+
+    done() {
+        return player.b.points.gte(2);
+    },
+    onComplete() {
+        
+    },
+}
+
+        
+
 },
 
     startData() { return {
