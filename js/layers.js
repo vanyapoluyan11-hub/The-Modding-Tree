@@ -126,7 +126,7 @@ addLayer("b", {
     if (hasMilestone(this.layer, 2)) {
         y = player.b.points.div(5).floor().mul(0.01);
     }
-        return "побочки стали сильнее! Уменьшает формулу 1 побочки на:" + format(y) + "-.";
+        return "побочки стали сильнее! Каждый 5 уменьшает формулу 1 побочки на: " + format(y) + "-";
     },
     done() {
         return player.b.points.gte(5);
