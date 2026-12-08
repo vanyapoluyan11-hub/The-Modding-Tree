@@ -20,7 +20,7 @@ addLayer("p", {
                                             // Also the amount required to unlock the layer.
 
     type: "normal",                         // Determines the formula used for calculating prestige currency.
-    exponent: 0.5,                          // "normal" prestige gain is (currency^exponent).
+    exponent: 0.0,                          // "normal" prestige gain is (currency^exponent).
    
 upgrades: {
     11: {
@@ -80,13 +80,19 @@ addLayer("b", {
     symbol: "!!",
     position: 1,
     row: 1,
-    color: "#af0505",
+    color: "#ce0303",
     resource: "побочный эффект",
-    baseResource: "prestige points",
+    baseResource: "сигнал",
     baseAmount() { 
         return player.p.points 
     },
-    requires: new Decimal(10),
+    requires() {
+    return new Decimal(10).add(
+        hasMilestone("b", 3)
+            ? player.b.points.div(10).floor()
+            : 0
+    );
+},
     type: "normal",
     exponent: 0.5,
 
@@ -126,25 +132,71 @@ addLayer("b", {
     if (hasMilestone(this.layer, 2)) {
         y = player.b.points.div(5).floor().mul(0.01);
     }
-        return "побочки стали сильнее! Каждый 5 уменьшает формулу 1 побочки на: " + format(y) + "-";
+        return "побочки стали сильнее! Каждая 5-ая побочка уменьшает формулу стадии 2 на: " + format(y) + "-";
     },
     done() {
         return player.b.points.gte(5);
     },
+},
+3: {
+    requirementDescription: "10-ая побочка(поход к врачу)",
+    effectDescription() {
+        return "Вы узнали от врача, что у вас первые симптомы! Но какие не сказал, так как подчерк неразборчив... узнает ли он?. А так же неприятный сюрприз: иммунитет просыпается..."
+    },
+
+    done() {
+        return player.b.points.gte(10);
+    },
+
+    onComplete() {
+            player.s.unlocked = true; 
+        },
 }
-
-
-        
-
 },
 
     startData() { return {
         unlocked: false,
         points: new Decimal(0),
-        best: new Decimal(0),
     }},
 
     layerShown() {
         return player[this.layer].unlocked;
     },
+})
+
+addLayer("s", {
+    name: "???",
+    symbol: "!!!",
+    resource: "симптомы",
+    startData() {
+    return {
+        unlocked: false,
+        points: new Decimal(0),
+    };
+},
+
+    color: "#940000",                       // The color for this layer, which affects many elements.            // The name of this layer's main prestige resource.
+    row: 2,                                 // The row this layer is on (0 is the first row).
+
+    baseResource: "побочка",                 // The name of the resource your prestige gain is based on.
+    baseAmount() { return player.b.points },  // A function to return the current amount of baseResource.
+
+    requires: new Decimal(11),              // The amount of the base needed to  gain 1 of the prestige currency.
+                                            // Also the amount required to unlock the layer.
+
+    type: "normal",                         // Determines the formula used for calculating prestige currency.
+    exponent: 0.5,                          // "normal" prestige gain is (currency^exponent).
+
+
+    gainMult() {                            // Returns your multiplier to your gain of the prestige resource.
+        return new Decimal(1)               // Factor in any bonuses multiplying gain here.
+    },
+    gainExp() {                             // Returns your exponent to your gain of the prestige resource.
+        return new Decimal(1)
+    },
+
+    layerShown() { 
+     return player[this.layer].unlocked;
+    },            // Returns a bool for if this layer's node should be visible in the tree.
+
 })
