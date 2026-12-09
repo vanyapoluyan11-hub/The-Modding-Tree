@@ -48,12 +48,16 @@ function getPointGen() {
     }
 
 	let y = new Decimal(0);
-if (hasMilestone("b", 2)) {
+if (hasMilestone("b", 1)) {
     y = player.b.points.div(5).floor().mul(0.01);
 }
 	if (hasMilestone("b", 0)) {
     let mult = new Decimal(0.95).sub(y).pow(player.b.points);
     gain = gain.times(mult);
+	}
+
+	if (hasMilestone("s", 0)) {
+		gain = gain.times(new Decimal(0.95).pow(player.s.total))
 	}
 
 	return gain

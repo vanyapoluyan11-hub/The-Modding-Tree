@@ -16,7 +16,13 @@ addLayer("p", {
     baseResource: "деградация",                 // The name of the resource your prestige gain is based on.
     baseAmount() { return player.points },  // A function to return the current amount of baseResource.
 
-    requires: new Decimal(10),              // The amount of the base needed to  gain 1 of the prestige currency.
+    requires() {
+        let lol = 0
+        if (hasUpgrade("s", 12))
+            if (hasUpgrade("p", 12))
+                lol = 2
+        return new Decimal(10).sub(lol);
+         },           
                                             // Also the amount required to unlock the layer.
 
     type: "normal",                         // Determines the formula used for calculating prestige currency.
@@ -28,20 +34,32 @@ upgrades: {
         description: "Умножает деградацию в зависимости от сигнала",
         cost: new Decimal(1),
         effect() {
-            return new Decimal(0.95).pow(player.p.points);
+            let yxy = 0
+            if (hasUpgrade("s", 11))
+                yxy = 0.01
+            return new Decimal(0.95).sub(yxy).pow(player.p.points);
         },
         effectDisplay() {
             return format(this.effect()) + "x";
         },
     },
     12: {
-        title: "Переход",
-        description: "Открывает новый слой",
+        title() {
+            if (hasUpgrade("s", 12))
+                return "рвота"
+            else 
+                return "переход"
+        },
+        description() {
+            if (hasUpgrade("s", 12))
+                return "И да, я не шутил! Ты ДОЛЖЕН теперь каждый раз это улучшение ПОКУПАТЬ! Но в качестве компенсации - -2 базовой цены за покупку!"
+            else 
+                return "Открывает новый слой"
+        },
         cost: new Decimal(10),
         unlocked() {
-       return Boolean(player[this.layer]?.upgrades && hasUpgrade(this.layer, 11));
+       return hasUpgrade(this.layer, 11);
     },
-
         onPurchase() {
             player.b.unlocked = true
         },
@@ -50,7 +68,7 @@ upgrades: {
 
 doReset(resettingLayer) {
     let keptUpgrades = [];
-    if (hasMilestone("b", 1) && hasUpgrade(this.layer, 11)) {
+    if (hasMilestone("b", 0) && hasUpgrade(this.layer, 11)) {
         keptUpgrades.push(11);
     }
 
@@ -65,8 +83,14 @@ doReset(resettingLayer) {
 
 
     gainMult() {                            // Returns your multiplier to your gain of the prestige resource.
-        return new Decimal(1)               // Factor in any bonuses multiplying gain here.
-    },
+        let x = new Decimal(1);
+
+    if (hasUpgrade("s", 11))
+        x = x.times(2);
+
+    return x;
+},
+
     gainExp() {                             // Returns your exponent to your gain of the prestige resource.
         return new Decimal(1)
     },
@@ -81,17 +105,26 @@ addLayer("b", {
     position: 1,
     row: 1,
     color: "#ce0303",
-    resource: "побочный эффект",
+    resource: "звоночек",
     baseResource: "сигнал",
     baseAmount() { 
         return player.p.points 
     },
     requires() {
-    return new Decimal(10).add(
-        hasMilestone("b", 3)
+        if (hasUpgrade("s", 12))
+            if (hasUpgrade("p", 12))
+                return new Decimal(10).add(
+        hasMilestone("b", 2)
             ? player.b.points.div(10).floor()
             : 0
-    );
+                )
+            else
+                return new Decimal(1.89e308)
+        return new Decimal(10).add(
+        hasMilestone("b", 2)
+            ? player.b.points.div(10).floor()
+            : 0
+                )    
 },
     type: "normal",
     exponent: 0.5,
@@ -99,49 +132,39 @@ addLayer("b", {
 
     milestones: {
     0: {
-        requirementDescription: "1-ая побочка(вторая стадия)",
+        requirementDescription: "1-ый звоночек(вторая стадия)",
         mult() {
             let y = new Decimal(0);
-    if (hasMilestone(this.layer, 2)) {
+    if (hasMilestone(this.layer, 1)) {
         y = player[this.layer].points.div(5).floor().mul(0.01);
     }
 
     return new Decimal(0.95).sub(y).pow(player[this.layer].points);
 },
         effectDescription() {
-            return "Первые побочки! Каждая побочка создаёт 0.95x к деградации (переумножаемо!): " + format(this.mult()) + "x.";
+            return "Первые звоночки! Каждый звоночек создаёт 0.95x к деградации (переумножаемо!): " + format(this.mult()) + "x.";
         },
         done() {
             return player[this.layer].points.gte(1);
         },
     },
-   1: {
-    requirementDescription: "2-ая побочка(отрицательная память)",
-    effectDescription() {
-        return "оставляет (1 стадию) улучшение при сбросе"
-    },
-
-    done() {
-        return player.b.points.gte(2);
-    },
-},
-2: {
-    requirementDescription: "5-ая побочка (ухудшение)",
+1: {
+    requirementDescription: "5-ый звоночек (ухудшение)",
     effectDescription() {
         let y = new Decimal(0);
-    if (hasMilestone(this.layer, 2)) {
+    if (hasMilestone(this.layer, 1)) {
         y = player.b.points.div(5).floor().mul(0.01);
     }
-        return "побочки стали сильнее! Каждая 5-ая побочка уменьшает формулу стадии 2 на: " + format(y) + "-";
+        return "звоночик стали больше! Каждый 5-ый звоночек уменьшает формулу стадии 2 на: " + format(y) + "-";
     },
     done() {
         return player.b.points.gte(5);
     },
 },
-3: {
-    requirementDescription: "10-ая побочка(поход к врачу)",
+2: {
+    requirementDescription: "10-ый звоночек(поход к врачу)",
     effectDescription() {
-        return "Вы узнали от врача, что у вас первые симптомы! Но какие не сказал, так как подчерк неразборчив... узнает ли он?. А так же неприятный сюрприз: иммунитет просыпается..."
+        return "Вы узнали от врача, что у вас первые симптомы! Но какие не сказал, так как подчерк неразборчив... А так же неприятный сюрприз: иммунитет просыпается..."
     },
 
     done() {
@@ -159,6 +182,13 @@ addLayer("b", {
         points: new Decimal(0),
     }},
 
+    gainMult() {                            // Returns your multiplier to your gain of the prestige resource.
+        return new Decimal(1)               // Factor in any bonuses multiplying gain here.
+    },
+    gainExp() {                             // Returns your exponent to your gain of the prestige resource.
+        return new Decimal(1)
+    },
+
     layerShown() {
         return player[this.layer].unlocked;
     },
@@ -172,13 +202,14 @@ addLayer("s", {
     return {
         unlocked: false,
         points: new Decimal(0),
+        total: new Decimal(0),
     };
 },
 
     color: "#940000",                       // The color for this layer, which affects many elements.            // The name of this layer's main prestige resource.
     row: 2,                                 // The row this layer is on (0 is the first row).
 
-    baseResource: "побочка",                 // The name of the resource your prestige gain is based on.
+    baseResource: "звоночек",                 // The name of the resource your prestige gain is based on.
     baseAmount() { return player.b.points },  // A function to return the current amount of baseResource.
 
     requires: new Decimal(11),              // The amount of the base needed to  gain 1 of the prestige currency.
@@ -187,7 +218,50 @@ addLayer("s", {
     type: "normal",                         // Determines the formula used for calculating prestige currency.
     exponent: 0.5,                          // "normal" prestige gain is (currency^exponent).
 
+    milestones: {
+    0: {
+        requirementDescription: "Всего 1 симптом (3 стадия)",
+        effectDescription() {
+            return "за последствия нужно отвечать! Тоже самое, что и со 2 стадией. Почти: " + format(new Decimal(0.95).pow(player.s.total)) + "x"
+    },
+    done() {
+        return player.s.total.gte(1)
+    }
+    }
+},
 
+    upgrades: {
+    11: {
+        title() {
+            if (hasUpgrade("s", 11))
+                return "слабость"
+            else 
+                return "????????"
+        },
+        description() {
+            if (hasUpgrade("s", 11))
+                return "Умножает (сигнал) в 2 раза! Но уменьшает формулу стадии 1 до 0.94x."
+            else
+                return "???????? ???????? ? ? ????? ?? ???????? ??????? ?????? ? ?? ?????"
+        },
+        cost: new Decimal(1),
+    },
+    12: {
+        title() {
+            if (hasUpgrade("s", 12))
+                return "тошнота"
+            else 
+                return "???????"
+        },
+        description() {
+            if (hasUpgrade("s", 12))
+                return "Помнишь (переход)? Из за тошноты он изменился на (рвоту)! Если не купишь его, то дальше не продвинешься!! Хехе)"
+            else
+                return "??????? ?????????? ?? ?? ??????? ?? ????????? ?? ???????? ???? ?? ?????? ???? ?? ?????? ?? ?????????????? ?????"
+        },
+        cost: new Decimal(1),
+    },
+},
     gainMult() {                            // Returns your multiplier to your gain of the prestige resource.
         return new Decimal(1)               // Factor in any bonuses multiplying gain here.
     },
